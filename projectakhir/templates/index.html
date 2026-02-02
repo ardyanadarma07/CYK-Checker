@@ -1,0 +1,68 @@
+{% extends "base.html" %} 
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <div class="text-center mb-10">
+    <h1 class="text-4xl font-extrabold text-slate-800 mb-2">
+      Analisis Struktur Kalimat SPOK
+    </h1>
+    <p class="text-slate-500">Masukkan kalimat untuk dicek validitasnya menggunakan Algoritma CYK</p>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+    <label class="block text-sm font-semibold text-slate-700 mb-2">Masukkan Kalimat</label>
+    <textarea
+      id="sentenceInput"
+      class="w-full p-4 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition h-32 resize-none text-lg"
+      placeholder="Contoh: Ibu memasak nasi di dapur"
+    ></textarea>
+
+    <button
+      onclick="analyzeSentence()"
+      class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition duration-200 shadow-lg shadow-blue-200"
+    >
+      Analisis Sekarang
+    </button>
+  </div>
+
+  <div id="resultArea" class="mt-8 hidden animate-fade-in-up">
+    <div id="statusBox" class="p-4 rounded-xl text-center font-bold text-white mb-6"></div>
+    <div id="visualization" class="flex flex-wrap gap-3 justify-center"></div>
+  </div>
+
+</div>
+
+<script>
+  async function analyzeSentence() {
+    const input = document.getElementById("sentenceInput").value.trim();
+    if (!input) return alert("Isi kalimat dulu!");
+
+    try {
+        const response = await fetch("/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sentence: input }),
+        });
+
+        const data = await response.json();
+
+        const resultArea = document.getElementById("resultArea");
+        const statusBox = document.getElementById("statusBox");
+        const visContainer = document.getElementById("visualization");
+        
+        resultArea.classList.remove("hidden");
+        visContainer.innerHTML = ""; 
+
+        if (data.valid) {
+            statusBox.className = "p-4 rounded-xl text-center font-bold text-white mb-6 bg-green-500 shadow-lg shadow-green-200";
+            statusBox.innerHTML = `✅ ${data.message}`;
+        } else {
+            statusBox.className = "p-4 rounded-xl text-center font-bold text-white mb-6 bg-red-500 shadow-lg shadow-red-200";
+            statusBox.innerHTML = `❌ ${data.message}`;
+        }
+    } catch (error) {
+        console.error(error);
+        alert("Terjadi kesalahan koneksi ke server Python.");
+    }
+  }
+</script>
+{% endblock %}

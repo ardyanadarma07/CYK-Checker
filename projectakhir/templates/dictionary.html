@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div>
+    <h2 class="text-3xl font-bold text-slate-800 mb-6">Kamus Data SPOK</h2>
+    <p class="mb-6 text-slate-500">Daftar kata yang dikenali oleh sistem (Dataset Terminal).</p>
+
+    <div class="grid grid-cols-4 gap-2 md:gap-4 mb-8">
+        <button onclick="filterTab('S')" id="tab-S" class="tab-btn p-3 md:p-4 rounded-xl border-2 font-bold text-slate-500 hover:bg-blue-50 border-transparent transition">Subjek (S)</button>
+        <button onclick="filterTab('P')" id="tab-P" class="tab-btn p-3 md:p-4 rounded-xl border-2 font-bold text-slate-500 hover:bg-red-50 border-transparent transition">Predikat (P)</button>
+        <button onclick="filterTab('O')" id="tab-O" class="tab-btn p-3 md:p-4 rounded-xl border-2 font-bold text-slate-500 hover:bg-green-50 border-transparent transition">Objek (O)</button>
+        <button onclick="filterTab('K')" id="tab-K" class="tab-btn p-3 md:p-4 rounded-xl border-2 font-bold text-slate-500 hover:bg-purple-50 border-transparent transition">Keterangan (K)</button>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        
+        {% for category, words in database.items() %}
+            {% for word in words|sort %}
+            
+            {% set groups = [] %}
+            {% if category in 'kb' %}
+                {% set _ = groups.append('group-S') %}
+                {% set _ = groups.append('group-O') %}
+                {% set border_col = 'border-spok_s' %}
+                {% set border_col = 'border-spok_o' %}
+            {% elif category == 'kg' %}
+                {% set _ = groups.append('group-S') %}
+                {% set border_col = 'border-spok_s' %}
+            {% elif category == 'kk' %}
+                {% set _ = groups.append('group-P') %}
+                {% set border_col = 'border-spok_p' %}
+            {% elif category in ['kd', 'kt', 'kw'] %}
+                {% set _ = groups.append('group-K') %}
+                {% set border_col = 'border-spok_k' %}
+            {% endif %}
+
+            <div class="word-card {{ groups|join(' ') }} bg-white p-4 rounded-xl border-l-4 shadow-sm hover:shadow-md transition {{ border_col }}">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-slate-800">{{ word }}</h3>
+                    <span class="text-xs font-mono font-bold px-2 py-1 rounded bg-slate-100 text-slate-500 uppercase">{{ category }}</span>
+                </div>
+            </div>
+
+            {% endfor %}
+        {% endfor %}
+    </div>
+    
+    <div id="empty-msg" class="hidden text-center text-slate-400 py-10">
+        Tidak ada kata di kategori ini.
+    </div>
+</div>
+
+<script>
+    function filterTab(targetGroup) {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.className = 'tab-btn p-3 md:p-4 rounded-xl border-2 font-bold text-slate-400 border-slate-100 bg-white hover:bg-slate-50 transition cursor-pointer';
+        });
+
+        const activeBtn = document.getElementById(`tab-${targetGroup}`);
+        let activeClass = '';
+        if(targetGroup === 'S') activeClass = 'bg-blue-50 text-blue-600 border-blue-500';
+        if(targetGroup === 'P') activeClass = 'bg-red-50 text-red-600 border-red-500';
+        if(targetGroup === 'O') activeClass = 'bg-green-50 text-green-600 border-green-500';
+        if(targetGroup === 'K') activeClass = 'bg-purple-50 text-purple-600 border-purple-500';
+        
+        activeBtn.className = `tab-btn p-3 md:p-4 rounded-xl border-2 font-bold transition cursor-pointer shadow-sm ${activeClass}`;
+
+        let visibleCount = 0;
+        document.querySelectorAll('.word-card').forEach(card => {
+            if(card.classList.contains(`group-${targetGroup}`)) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        const emptyMsg = document.getElementById('empty-msg');
+        emptyMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        filterTab('S');
+    });
+</script>
+{% endblock %}
